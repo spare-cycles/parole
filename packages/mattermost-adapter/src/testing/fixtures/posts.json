@@ -1,0 +1,94 @@
+{
+  "c_town": [
+    {
+      "id": "p_root",
+      "create_at": 1765900000000,
+      "update_at": 1765900100000,
+      "edit_at": 0,
+      "delete_at": 0,
+      "user_id": "u_alice",
+      "channel_id": "c_town",
+      "root_id": "",
+      "original_id": "",
+      "message": "hello @bob and @channel, see ~secret",
+      "type": "",
+      "props": {},
+      "file_ids": ["f_img"],
+      "reply_count": 1,
+      "last_reply_at": 1765900100000,
+      "metadata": {
+        "reactions": [
+          {
+            "user_id": "u_bob",
+            "post_id": "p_root",
+            "emoji_name": "thumbsup",
+            "create_at": 1765900050000
+          }
+        ],
+        "files": [
+          {
+            "id": "f_img",
+            "name": "cat.png",
+            "mime_type": "image/png",
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "p_reply",
+      "create_at": 1765900100000,
+      "update_at": 1765900100000,
+      "edit_at": 0,
+      "delete_at": 0,
+      "user_id": "u_bob",
+      "channel_id": "c_town",
+      "root_id": "p_root",
+      "original_id": "",
+      "message": "a reply",
+      "type": "",
+      "props": {},
+      "file_ids": [],
+      "metadata": { "reactions": [] }
+    },
+    {
+      "id": "p_join",
+      "create_at": 1765900300000,
+      "update_at": 1765900300000,
+      "edit_at": 0,
+      "delete_at": 0,
+      "user_id": "u_bob",
+      "channel_id": "c_town",
+      "root_id": "",
+      "original_id": "",
+      "message": "bob joined the channel.",
+      "type": "system_join_channel",
+      "props": { "username": "bob" },
+      "file_ids": [],
+      "metadata": { "reactions": [] }
+    }
+  ],
+  "c_priv": [],
+  "c_dm": [
+    {
+      "id": "p_dm",
+      "create_at": 1765900200000,
+      "update_at": 1765900200000,
+      "edit_at": 0,
+      "delete_at": 0,
+      "user_id": "u_alice",
+      "channel_id": "c_dm",
+      "root_id": "",
+      "original_id": "",
+      "message": "psst",
+      "type": "",
+      "props": {
+        "override_username": "Alice (bridge)",
+        "override_icon_url": "https://x/y.png"
+      },
+      "file_ids": [],
+      "metadata": { "reactions": [] }
+    }
+  ],
+  "c_grp": []
+}

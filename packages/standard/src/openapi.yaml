@@ -1,0 +1,2365 @@
+openapi: 3.0.0
+info:
+  version: 0.1.0
+  title: Open Messaging Standard
+components:
+  schemas:
+    MessageRegular:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - regular
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+        chatId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        sentAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+        senderId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+        text:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                pattern: ^[a-z][a-z0-9_]*:att:.+$
+              filename:
+                type: string
+              mimeType:
+                type: string
+              sizeBytes:
+                type: integer
+                minimum: 0
+            required:
+              - id
+              - filename
+              - mimeType
+        replyToId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+        thread:
+          $ref: "#/components/schemas/MessageThread"
+        mentions:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+        editedAt:
+          type: string
+          format: date-time
+        senderDisplay:
+          type: object
+          properties:
+            name:
+              type: string
+            avatarUrl:
+              type: string
+          required:
+            - name
+          additionalProperties: false
+      required:
+        - kind
+        - id
+        - chatId
+        - sentAt
+        - platform
+        - senderId
+        - text
+        - attachments
+        - mentions
+      additionalProperties: false
+    MessageThread:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:thread:.+$
+        alsoInChannel:
+          type: boolean
+      required:
+        - id
+        - alsoInChannel
+      additionalProperties: false
+    Chat:
+      oneOf:
+        - $ref: "#/components/schemas/ChatDm"
+        - $ref: "#/components/schemas/ChatGroup"
+        - $ref: "#/components/schemas/ChatChannel"
+      discriminator:
+        propertyName: kind
+        mapping:
+          dm: "#/components/schemas/ChatDm"
+          group: "#/components/schemas/ChatGroup"
+          channel: "#/components/schemas/ChatChannel"
+    ChatDm:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - dm
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        isGroup:
+          type: boolean
+          enum:
+            - false
+        participantIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+        name:
+          type: string
+        lastMessageAt:
+          type: string
+          format: date-time
+        workspaceId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:ws:.+$
+        access:
+          $ref: "#/components/schemas/ChatAccess"
+      required:
+        - kind
+        - id
+        - isGroup
+        - participantIds
+      additionalProperties: false
+    ChatAccess:
+      oneOf:
+        - $ref: "#/components/schemas/ChatAccessActive"
+        - $ref: "#/components/schemas/ChatAccessLost"
+      discriminator:
+        propertyName: state
+        mapping:
+          active: "#/components/schemas/ChatAccessActive"
+          lost: "#/components/schemas/ChatAccessLost"
+    ChatAccessActive:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - active
+        canSend:
+          type: boolean
+        canSendInThreads:
+          type: boolean
+        canReadHistory:
+          type: boolean
+        canCreateThread:
+          type: boolean
+      required:
+        - state
+        - canSend
+        - canSendInThreads
+        - canReadHistory
+        - canCreateThread
+      additionalProperties: false
+    ChatAccessLost:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - lost
+        since:
+          type: string
+          format: date-time
+      required:
+        - state
+        - since
+      additionalProperties: false
+    ChatGroup:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - group
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        isGroup:
+          type: boolean
+          enum:
+            - true
+        participantIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+        name:
+          type: string
+        lastMessageAt:
+          type: string
+          format: date-time
+        platformKind:
+          type: string
+        workspaceId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:ws:.+$
+        access:
+          $ref: "#/components/schemas/ChatAccess"
+      required:
+        - kind
+        - id
+        - isGroup
+        - participantIds
+      additionalProperties: false
+    ChatChannel:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - channel
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        isGroup:
+          type: boolean
+          enum:
+            - true
+        participantIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+          maxItems: 0
+        name:
+          type: string
+        lastMessageAt:
+          type: string
+          format: date-time
+        workspaceId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:ws:.+$
+        platformKind:
+          type: string
+        visibility:
+          type: string
+          enum:
+            - public
+            - private
+        archived:
+          type: boolean
+        topic:
+          type: string
+        memberCount:
+          type: integer
+          minimum: 0
+        category:
+          $ref: "#/components/schemas/ChannelCategory"
+        posting:
+          $ref: "#/components/schemas/ChannelPosting"
+        access:
+          $ref: "#/components/schemas/ChatAccess"
+      required:
+        - kind
+        - id
+        - isGroup
+        - participantIds
+        - name
+        - workspaceId
+        - platformKind
+        - visibility
+        - archived
+        - posting
+        - access
+      additionalProperties: false
+    ChannelCategory:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+      additionalProperties: false
+    ChannelPosting:
+      oneOf:
+        - $ref: "#/components/schemas/ChannelPostingMessages"
+        - $ref: "#/components/schemas/ChannelPostingThreadsOnly"
+      discriminator:
+        propertyName: mode
+        mapping:
+          messages: "#/components/schemas/ChannelPostingMessages"
+          threads_only: "#/components/schemas/ChannelPostingThreadsOnly"
+    ChannelPostingMessages:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+            - messages
+      required:
+        - mode
+      additionalProperties: false
+    ChannelPostingThreadsOnly:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum:
+            - threads_only
+        requiresTitle:
+          type: boolean
+        availableTags:
+          type: array
+          items:
+            type: string
+      required:
+        - mode
+        - requiresTitle
+        - availableTags
+      additionalProperties: false
+    MessageView:
+      oneOf:
+        - $ref: "#/components/schemas/MessageViewRegular"
+        - $ref: "#/components/schemas/MessageViewSystem"
+        - $ref: "#/components/schemas/MessageDeleted"
+      discriminator:
+        propertyName: kind
+        mapping:
+          regular: "#/components/schemas/MessageViewRegular"
+          system: "#/components/schemas/MessageViewSystem"
+          deleted: "#/components/schemas/MessageDeleted"
+    MessageViewRegular:
+      allOf:
+        - $ref: "#/components/schemas/MessageRegular"
+        - type: object
+          properties:
+            replies:
+              $ref: "#/components/schemas/ReplySummary"
+          additionalProperties: false
+    ReplySummary:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        lastReplyAt:
+          type: string
+          format: date-time
+      required:
+        - count
+        - lastReplyAt
+      additionalProperties: false
+    MessageViewSystem:
+      allOf:
+        - $ref: "#/components/schemas/MessageSystem"
+        - type: object
+          properties:
+            replies:
+              $ref: "#/components/schemas/ReplySummary"
+          additionalProperties: false
+    SystemAction:
+      oneOf:
+        - $ref: "#/components/schemas/SystemActionParticipantJoined"
+        - $ref: "#/components/schemas/SystemActionParticipantLeft"
+        - $ref: "#/components/schemas/SystemActionParticipantAdded"
+        - $ref: "#/components/schemas/SystemActionParticipantRemoved"
+        - $ref: "#/components/schemas/SystemActionNameChanged"
+        - $ref: "#/components/schemas/SystemActionTopicChanged"
+        - $ref: "#/components/schemas/SystemActionMessagePinned"
+        - $ref: "#/components/schemas/SystemActionThreadStarted"
+        - $ref: "#/components/schemas/SystemActionOther"
+      discriminator:
+        propertyName: action
+        mapping:
+          participant_joined: "#/components/schemas/SystemActionParticipantJoined"
+          participant_left: "#/components/schemas/SystemActionParticipantLeft"
+          participant_added: "#/components/schemas/SystemActionParticipantAdded"
+          participant_removed: "#/components/schemas/SystemActionParticipantRemoved"
+          name_changed: "#/components/schemas/SystemActionNameChanged"
+          topic_changed: "#/components/schemas/SystemActionTopicChanged"
+          message_pinned: "#/components/schemas/SystemActionMessagePinned"
+          thread_started: "#/components/schemas/SystemActionThreadStarted"
+          other: "#/components/schemas/SystemActionOther"
+    SystemActionParticipantJoined:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - participant_joined
+        participantId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+      required:
+        - action
+        - participantId
+      additionalProperties: false
+    SystemActionParticipantLeft:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - participant_left
+        participantId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+      required:
+        - action
+        - participantId
+      additionalProperties: false
+    SystemActionParticipantAdded:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - participant_added
+        participantId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+      required:
+        - action
+        - participantId
+      additionalProperties: false
+    SystemActionParticipantRemoved:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - participant_removed
+        participantId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+      required:
+        - action
+        - participantId
+      additionalProperties: false
+    SystemActionNameChanged:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - name_changed
+        name:
+          type: string
+      required:
+        - action
+        - name
+      additionalProperties: false
+    SystemActionTopicChanged:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - topic_changed
+        topic:
+          type: string
+      required:
+        - action
+        - topic
+      additionalProperties: false
+    SystemActionMessagePinned:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - message_pinned
+        messageId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+      required:
+        - action
+        - messageId
+      additionalProperties: false
+    SystemActionThreadStarted:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - thread_started
+        threadId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:thread:.+$
+      required:
+        - action
+        - threadId
+      additionalProperties: false
+    SystemActionOther:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - other
+        platformType:
+          type: string
+      required:
+        - action
+        - platformType
+      additionalProperties: false
+    MessageSystem:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - system
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+        chatId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        sentAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+        senderId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:(?!(?:chat|msg|att|ws|thread):)[a-z][a-z0-9_]*:.+$
+        text:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                pattern: ^[a-z][a-z0-9_]*:att:.+$
+              filename:
+                type: string
+              mimeType:
+                type: string
+              sizeBytes:
+                type: integer
+                minimum: 0
+            required:
+              - id
+              - filename
+              - mimeType
+          maxItems: 0
+        thread:
+          $ref: "#/components/schemas/MessageThread"
+        action:
+          $ref: "#/components/schemas/SystemAction"
+      required:
+        - kind
+        - id
+        - chatId
+        - sentAt
+        - platform
+        - senderId
+        - text
+        - attachments
+        - action
+      additionalProperties: false
+    MessageDeleted:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - deleted
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+        chatId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        sentAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+        thread:
+          $ref: "#/components/schemas/MessageThread"
+        deletedAt:
+          type: string
+          format: date-time
+      required:
+        - kind
+        - id
+        - chatId
+        - sentAt
+        - platform
+        - deletedAt
+      additionalProperties: false
+    Workspace:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:ws:.+$
+        platform:
+          type: string
+        name:
+          type: string
+        url:
+          type: string
+        iconUrl:
+          type: string
+      required:
+        - id
+        - platform
+        - name
+      additionalProperties: false
+    Thread:
+      oneOf:
+        - $ref: "#/components/schemas/ThreadReplyChain"
+        - $ref: "#/components/schemas/ThreadNamed"
+      discriminator:
+        propertyName: kind
+        mapping:
+          reply_chain: "#/components/schemas/ThreadReplyChain"
+          named: "#/components/schemas/ThreadNamed"
+    ThreadReplyChain:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - reply_chain
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:thread:.+$
+        chatId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        rootMessageId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+        replyCount:
+          type: integer
+          minimum: 0
+        lastReplyAt:
+          type: string
+          format: date-time
+      required:
+        - kind
+        - id
+        - chatId
+        - rootMessageId
+      additionalProperties: false
+    ThreadNamed:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - named
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:thread:.+$
+        chatId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:chat:.+$
+        title:
+          type: string
+        root:
+          $ref: "#/components/schemas/ThreadRoot"
+        visibility:
+          type: string
+          enum:
+            - public
+            - private
+        archive:
+          $ref: "#/components/schemas/ThreadArchive"
+        locked:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        replyCount:
+          type: integer
+          minimum: 0
+        lastReplyAt:
+          type: string
+          format: date-time
+        access:
+          $ref: "#/components/schemas/ThreadAccess"
+      required:
+        - kind
+        - id
+        - chatId
+        - title
+        - root
+        - visibility
+        - archive
+        - locked
+        - createdAt
+      additionalProperties: false
+    ThreadRoot:
+      oneOf:
+        - $ref: "#/components/schemas/ThreadRootChat"
+        - $ref: "#/components/schemas/ThreadRootThread"
+        - $ref: "#/components/schemas/ThreadRootNone"
+      discriminator:
+        propertyName: placement
+        mapping:
+          chat: "#/components/schemas/ThreadRootChat"
+          thread: "#/components/schemas/ThreadRootThread"
+          none: "#/components/schemas/ThreadRootNone"
+    ThreadRootChat:
+      type: object
+      properties:
+        placement:
+          type: string
+          enum:
+            - chat
+        messageId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+      required:
+        - placement
+        - messageId
+      additionalProperties: false
+    ThreadRootThread:
+      type: object
+      properties:
+        placement:
+          type: string
+          enum:
+            - thread
+        messageId:
+          type: string
+          pattern: ^[a-z][a-z0-9_]*:msg:.+$
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - placement
+        - messageId
+        - tags
+      additionalProperties: false
+    ThreadRootNone:
+      type: object
+      properties:
+        placement:
+          type: string
+          enum:
+            - none
+      required:
+        - placement
+      additionalProperties: false
+    ThreadArchive:
+      oneOf:
+        - $ref: "#/components/schemas/ThreadArchiveOpen"
+        - $ref: "#/components/schemas/ThreadArchiveArchived"
+      discriminator:
+        propertyName: state
+        mapping:
+          open: "#/components/schemas/ThreadArchiveOpen"
+          archived: "#/components/schemas/ThreadArchiveArchived"
+    ThreadArchiveOpen:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - open
+      required:
+        - state
+      additionalProperties: false
+    ThreadArchiveArchived:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - archived
+        at:
+          type: string
+          format: date-time
+      required:
+        - state
+        - at
+      additionalProperties: false
+    ThreadAccess:
+      oneOf:
+        - $ref: "#/components/schemas/ThreadAccessActive"
+        - $ref: "#/components/schemas/ThreadAccessLost"
+      discriminator:
+        propertyName: state
+        mapping:
+          active: "#/components/schemas/ThreadAccessActive"
+          lost: "#/components/schemas/ThreadAccessLost"
+    ThreadAccessActive:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - active
+        canSend:
+          type: boolean
+      required:
+        - state
+        - canSend
+      additionalProperties: false
+    ThreadAccessLost:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - lost
+        since:
+          type: string
+          format: date-time
+      required:
+        - state
+        - since
+      additionalProperties: false
+    ThreadView:
+      type: object
+      properties:
+        thread:
+          $ref: "#/components/schemas/Thread"
+        root:
+          $ref: "#/components/schemas/MessageView"
+      required:
+        - thread
+        - root
+      additionalProperties: false
+  parameters: {}
+paths:
+  /messages:
+    post:
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                chatId:
+                  type: string
+                  pattern: ^[a-z][a-z0-9_]*:chat:.+$
+                threadId:
+                  type: string
+                  pattern: ^[a-z][a-z0-9_]*:thread:.+$
+                alsoInChannel:
+                  type: string
+                  enum:
+                    - "true"
+                    - "false"
+                text:
+                  type: string
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+              required:
+                - chatId
+      responses:
+        "200":
+          description: The sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageRegular"
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /chats:
+    get:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:ws:.+$
+          required: false
+          name: workspaceId
+          in: query
+        - schema:
+            type: string
+            enum:
+              - dm
+              - group
+              - channel
+          required: false
+          name: kind
+          in: query
+      responses:
+        "200":
+          description: All known chats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  chats:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Chat"
+                required:
+                  - chats
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /chats/{chatId}/history:
+    get:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:chat:.+$
+          required: true
+          name: chatId
+          in: path
+        - schema:
+            type: string
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            enum:
+              - all
+              - top
+          required: false
+          name: scope
+          in: query
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: includeDeleted
+          in: query
+      responses:
+        "200":
+          description: Message history for a chat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MessageView"
+                  nextCursor:
+                    type: string
+                required:
+                  - messages
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /search:
+    get:
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: q
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:ws:.+$
+          required: false
+          name: workspaceId
+          in: query
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:chat:.+$
+          required: false
+          name: chatId
+          in: query
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:thread:.+$
+          required: false
+          name: threadId
+          in: query
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MessageView"
+                  nextCursor:
+                    type: string
+                required:
+                  - messages
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /attachments/{attachmentId}:
+    get:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:att:.+$
+          required: true
+          name: attachmentId
+          in: path
+      responses:
+        "200":
+          description: Raw attachment bytes
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /workspaces:
+    get:
+      responses:
+        "200":
+          description: All known workspaces
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  workspaces:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Workspace"
+                required:
+                  - workspaces
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /chats/{chatId}/threads:
+    get:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:chat:.+$
+          required: true
+          name: chatId
+          in: path
+        - schema:
+            type: string
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: archived
+          in: query
+      responses:
+        "200":
+          description: The chat's threads, most recent reply first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  threads:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Thread"
+                  nextCursor:
+                    type: string
+                required:
+                  - threads
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+    post:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:chat:.+$
+          required: true
+          name: chatId
+          in: path
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                from:
+                  type: string
+                  enum:
+                    - message
+                    - new
+                messageId:
+                  type: string
+                  pattern: ^[a-z][a-z0-9_]*:msg:.+$
+                title:
+                  type: string
+                text:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+              required:
+                - from
+      responses:
+        "200":
+          description: The created thread and the message the platform created, if any
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  thread:
+                    $ref: "#/components/schemas/Thread"
+                  message:
+                    allOf:
+                      - $ref: "#/components/schemas/MessageRegular"
+                      - nullable: true
+                required:
+                  - thread
+                  - message
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /threads/{threadId}:
+    get:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:thread:.+$
+          required: true
+          name: threadId
+          in: path
+      responses:
+        "200":
+          description: The thread and its root message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadView"
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /threads/{threadId}/history:
+    get:
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*:thread:.+$
+          required: true
+          name: threadId
+          in: path
+        - schema:
+            type: string
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: limit
+          in: query
+      responses:
+        "200":
+          description: The thread's replies, oldest first, never the root, tombstones
+            included
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MessageView"
+                  nextCursor:
+                    type: string
+                required:
+                  - messages
+        "400":
+          description: Caller request failed validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "404":
+          description: The resource does not exist, or is known but its bytes are
+            permanently unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "500":
+          description: Unexpected server-side failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "501":
+          description: Operation not supported by this adapter/configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "502":
+          description: Upstream send failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+        "503":
+          description: Adapter or its platform dependency is unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  platform:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - code
+                  - platform
+                  - message
+  /capabilities:
+    get:
+      responses:
+        "200":
+          description: The adapter's capability manifest
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  platform:
+                    type: string
+                  operations:
+                    type: object
+                    properties:
+                      send:
+                        type: boolean
+                      listChats:
+                        type: boolean
+                      history:
+                        type: boolean
+                      search:
+                        type: boolean
+                      getAttachment:
+                        type: boolean
+                    required:
+                      - send
+                      - listChats
+                      - history
+                      - search
+                      - getAttachment
+                  events:
+                    type: object
+                    properties:
+                      messageCreated:
+                        type: boolean
+                      messageEdited:
+                        type: boolean
+                      messageDeleted:
+                        type: boolean
+                      reactionAdded:
+                        type: boolean
+                      reactionRemoved:
+                        type: boolean
+                      receiptRead:
+                        type: boolean
+                      receiptDelivered:
+                        type: boolean
+                      typing:
+                        type: boolean
+                      presence:
+                        type: boolean
+                      groupChanged:
+                        type: boolean
+                    required:
+                      - messageCreated
+                      - messageEdited
+                      - messageDeleted
+                      - reactionAdded
+                      - reactionRemoved
+                      - receiptRead
+                      - receiptDelivered
+                      - typing
+                      - presence
+                      - groupChanged
+                  conversations:
+                    type: object
+                    properties:
+                      operations:
+                        type: object
+                        properties:
+                          listWorkspaces:
+                            type: boolean
+                          listThreads:
+                            type: boolean
+                          threadHistory:
+                            type: boolean
+                          sendToThread:
+                            type: boolean
+                          createThread:
+                            type: boolean
+                          alsoInChannel:
+                            type: boolean
+                          editMessage:
+                            type: boolean
+                          deleteMessage:
+                            type: boolean
+                          react:
+                            type: boolean
+                        required:
+                          - listWorkspaces
+                          - listThreads
+                          - threadHistory
+                          - sendToThread
+                          - createThread
+                          - alsoInChannel
+                          - editMessage
+                          - deleteMessage
+                          - react
+                      events:
+                        type: object
+                        properties:
+                          workspaceUpserted:
+                            type: boolean
+                          channelChanged:
+                            type: boolean
+                          chatDeleted:
+                            type: boolean
+                          threadUpserted:
+                            type: boolean
+                          threadDeleted:
+                            type: boolean
+                          reactionCleared:
+                            type: boolean
+                          reactionsReplaced:
+                            type: boolean
+                          participantUpserted:
+                            type: boolean
+                          systemMessages:
+                            type: boolean
+                        required:
+                          - workspaceUpserted
+                          - channelChanged
+                          - chatDeleted
+                          - threadUpserted
+                          - threadDeleted
+                          - reactionCleared
+                          - reactionsReplaced
+                          - participantUpserted
+                          - systemMessages
+                    required:
+                      - operations
+                      - events
+                required:
+                  - platform
+                  - operations
+                  - events

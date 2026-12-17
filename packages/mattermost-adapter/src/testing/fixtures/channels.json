@@ -1,0 +1,42 @@
+[
+  {
+    "id": "c_town",
+    "team_id": "t_alpha",
+    "type": "O",
+    "display_name": "Town Square",
+    "name": "town-square",
+    "header": "Welcome",
+    "delete_at": 0,
+    "last_post_at": 1765900300000
+  },
+  {
+    "id": "c_priv",
+    "team_id": "t_alpha",
+    "type": "P",
+    "display_name": "Secret",
+    "name": "secret",
+    "header": "",
+    "delete_at": 0,
+    "last_post_at": 0
+  },
+  {
+    "id": "c_dm",
+    "team_id": "",
+    "type": "D",
+    "display_name": "",
+    "name": "u_alice__u_me",
+    "header": "",
+    "delete_at": 0,
+    "last_post_at": 1765900200000
+  },
+  {
+    "id": "c_grp",
+    "team_id": "",
+    "type": "G",
+    "display_name": "alice, bob, sam",
+    "name": "abc123",
+    "header": "",
+    "delete_at": 0,
+    "last_post_at": 0
+  }
+]

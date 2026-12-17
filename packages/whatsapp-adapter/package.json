@@ -1,0 +1,33 @@
+{
+  "name": "@parole/whatsapp-adapter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/server.js",
+  "exports": {
+    ".": "./dist/server.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --passWithNoTests",
+    "test:manual": "VITEST_MANUAL=1 vitest run",
+    "pair": "node --experimental-strip-types scripts/pair.ts",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@parole/standard": "workspace:*",
+    "@hono/zod-openapi": "^1.4.0",
+    "@hono/node-server": "^2.0.8",
+    "hono": "^4.12.29",
+    "zod": "^4.4.3",
+    "baileys": "7.0.0-rc13",
+    "pino": "^9.5.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "@types/node": "^22.10.0"
+  }
+}

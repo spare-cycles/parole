@@ -1,0 +1,38 @@
+[
+  {
+    "id": "u_me",
+    "username": "sam",
+    "nickname": "",
+    "first_name": "Sam",
+    "last_name": "Rivera",
+    "is_bot": false,
+    "delete_at": 0
+  },
+  {
+    "id": "u_alice",
+    "username": "alice",
+    "nickname": "Ali",
+    "first_name": "Alice",
+    "last_name": "A",
+    "is_bot": false,
+    "delete_at": 0
+  },
+  {
+    "id": "u_bob",
+    "username": "bob",
+    "nickname": "",
+    "first_name": "",
+    "last_name": "",
+    "is_bot": false,
+    "delete_at": 0
+  },
+  {
+    "id": "u_hook",
+    "username": "hookbot",
+    "nickname": "",
+    "first_name": "",
+    "last_name": "",
+    "is_bot": true,
+    "delete_at": 0
+  }
+]

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+.claude/
+.DS_Store
+
+# Paired WhatsApp session credentials (scripts/pair.ts). These are live device credentials —
+# committing them would hand anyone with repo access the ability to read and send as that account.
+.wa-auth/
+
+# Baseline written by offlineRetention.manual.test.ts's `mark` phase — local probe state.
+.wa-probe-state.json
+core.*

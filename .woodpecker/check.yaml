@@ -1,0 +1,55 @@
+# The gate on every pull request and on each push to main: build, typecheck, test and lint. Replaces
+# .github/workflows/ci.yml. node:sqlite (used by imessage-adapter) needs Node 22 or later; pnpm comes from
+# package.json's `packageManager` pin (the image ships no corepack).
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+  - event: manual
+
+variables:
+  - &node_image "node:22-bookworm"
+
+steps:
+  - name: tools
+    image: *node_image
+    commands:
+      - bash .woodpecker/scripts/pnpm-tools.sh
+
+  - name: install
+    image: *node_image
+    commands:
+      - export PATH="$CI_WORKSPACE/.ci/bin:$PATH"
+      - pnpm install --frozen-lockfile
+
+  - name: build
+    image: *node_image
+    when:
+      - status: [success, failure]
+    commands:
+      - export PATH="$CI_WORKSPACE/.ci/bin:$PATH"
+      - pnpm build
+
+  - name: typecheck
+    image: *node_image
+    when:
+      - status: [success, failure]
+    commands:
+      - export PATH="$CI_WORKSPACE/.ci/bin:$PATH"
+      - pnpm typecheck
+
+  - name: test
+    image: *node_image
+    when:
+      - status: [success, failure]
+    commands:
+      - export PATH="$CI_WORKSPACE/.ci/bin:$PATH"
+      - pnpm test
+
+  - name: lint
+    image: *node_image
+    when:
+      - status: [success, failure]
+    commands:
+      - export PATH="$CI_WORKSPACE/.ci/bin:$PATH"
+      - pnpm lint

@@ -1,0 +1,7 @@
+{
+  "entry": ["src/index.ts", "src/contract.ts", "src/testing/index.ts"],
+  "format": ["esm"],
+  "dts": true,
+  "clean": true,
+  "sourcemap": true
+}

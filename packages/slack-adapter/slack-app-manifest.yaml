@@ -1,0 +1,68 @@
+# Create this app INSIDE each Slack workspace you bridge (api.slack.com/apps -> Create New App ->
+# From a manifest). Never turn on public distribution: a distributed non-Marketplace app is limited
+# to 1 conversations.history call per minute returning 15 messages, which makes backfill unusable.
+# Items marked [verify] were written from Slack's documentation and not confirmed on a live
+# workspace; the README lists them.
+display_information:
+  name: Parole bridge
+  description: Read-only bridge that copies this workspace into the owner's Parole archive
+features:
+  bot_user:
+    display_name: parole-bridge
+    always_online: false
+oauth_config:
+  scopes:
+    user:
+      - channels:read
+      - groups:read
+      - im:read
+      - mpim:read
+      - channels:history
+      - groups:history
+      - im:history
+      - mpim:history
+      - users:read
+      - team:read
+      - files:read
+      - reactions:read
+      - emoji:read
+    bot:
+      - team:read
+      - users:read
+settings:
+  event_subscriptions:
+    user_events:
+      - message.channels
+      - message.groups
+      - message.im
+      - message.mpim
+      - reaction_added
+      - reaction_removed
+      - channel_created
+      - channel_rename
+      - channel_archive
+      - channel_unarchive
+      - channel_deleted
+      - channel_left
+      - channel_shared
+      - channel_unshared
+      - group_rename
+      - group_archive
+      - group_unarchive
+      - group_deleted
+      - group_left
+      - member_joined_channel
+      - member_left_channel
+    bot_events:
+      - app_uninstalled
+      - tokens_revoked
+      - team_rename
+      - team_domain_change
+      - user_change
+      - team_join
+      - channel_id_changed
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

@@ -1,0 +1,6 @@
+engine biome(1.0)
+language js(typescript)
+
+TsAsExpression() as $cast where {
+  register_diagnostic(span=$cast, message="Type assertions (`as`) are not allowed. Use proper typing, a type guard, or Zod validation instead.", severity="error")
+}

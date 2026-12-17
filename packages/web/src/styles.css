@@ -1,0 +1,160 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+  --line: #8884;
+  --accent: #2563eb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+nav {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+button {
+  font: inherit;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+button[aria-current="true"] {
+  font-weight: 600;
+  border-color: var(--accent);
+}
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+}
+button.link:hover {
+  text-decoration: underline;
+}
+.browser {
+  display: grid;
+  grid-template-columns: 18rem 1fr;
+  flex: 1;
+  min-height: 0;
+}
+aside {
+  border-right: 1px solid var(--line);
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+main {
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+}
+.settings {
+  padding: 1rem 1.5rem;
+  max-width: 34rem;
+}
+.settings label {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.5rem 0 1rem;
+}
+.settings input {
+  font: inherit;
+  padding: 0.4rem;
+}
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.chat-list button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  margin-top: 0.25rem;
+}
+.chat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.muted {
+  opacity: 0.65;
+}
+.small {
+  font-size: 0.75rem;
+}
+.chat-header h2 {
+  margin: 0 0 0.25rem;
+}
+.message {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #8882;
+}
+.message header {
+  font-size: 0.9rem;
+}
+.message p {
+  margin: 0.2rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message time {
+  opacity: 0.6;
+  font-size: 0.8rem;
+}
+.message.system {
+  font-style: italic;
+  opacity: 0.8;
+}
+.message.deleted {
+  opacity: 0.55;
+}
+.attachments {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.threads {
+  margin: 0.75rem 0;
+}
+.threads h3 {
+  font-size: 1rem;
+  margin: 0 0 0.25rem;
+}
+.messages > button {
+  margin-top: 0.75rem;
+}
+.notice {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: #8881;
+}
+.notice.error {
+  background: #dc262622;
+  color: #b91c1c;
+}
+.notice.ok {
+  background: #16a34a22;
+}
+.on {
+  color: #15803d;
+}
+.off {
+  opacity: 0.6;
+}
+.thread-root {
+  border-left: 3px solid var(--line);
+  padding-left: 0.75rem;
+  margin-bottom: 0.5rem;
+}

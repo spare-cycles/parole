@@ -1,0 +1,6 @@
+{
+  "entry": { "server": "src/server.ts" },
+  "format": ["esm"],
+  "clean": true,
+  "sourcemap": true
+}

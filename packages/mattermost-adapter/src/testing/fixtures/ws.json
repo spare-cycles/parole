@@ -1,0 +1,121 @@
+{
+  "hello": {
+    "event": "hello",
+    "data": {
+      "connection_id": "conn1",
+      "server_version": "9.11.0.9.abc.false"
+    },
+    "broadcast": {
+      "omit_users": null,
+      "user_id": "u_me",
+      "channel_id": "",
+      "team_id": ""
+    },
+    "seq": 0
+  },
+  "posted_reply": {
+    "event": "posted",
+    "data": {
+      "channel_type": "O",
+      "channel_display_name": "Town Square",
+      "channel_name": "town-square",
+      "sender_name": "@bob",
+      "team_id": "t_alpha",
+      "set_online": true,
+      "post": "{\"id\":\"p_reply2\",\"create_at\":1765900400000,\"update_at\":1765900400000,\"edit_at\":0,\"delete_at\":0,\"user_id\":\"u_bob\",\"channel_id\":\"c_town\",\"root_id\":\"p_root\",\"original_id\":\"\",\"message\":\"second reply\",\"type\":\"\",\"props\":{},\"file_ids\":[],\"metadata\":{}}"
+    },
+    "broadcast": {
+      "omit_users": null,
+      "user_id": "",
+      "channel_id": "c_town",
+      "team_id": ""
+    },
+    "seq": 1
+  },
+  "post_edited": {
+    "event": "post_edited",
+    "data": {
+      "post": "{\"id\":\"p_reply2\",\"create_at\":1765900400000,\"update_at\":1765900500003,\"edit_at\":1765900500000,\"delete_at\":0,\"user_id\":\"u_bob\",\"channel_id\":\"c_town\",\"root_id\":\"p_root\",\"original_id\":\"\",\"message\":\"second reply (edited)\",\"type\":\"\",\"props\":{},\"file_ids\":[],\"metadata\":{}}"
+    },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 2
+  },
+  "post_pinned": {
+    "event": "post_edited",
+    "data": {
+      "post": "{\"id\":\"p_reply2\",\"create_at\":1765900400000,\"update_at\":1765990000000,\"edit_at\":1765900500000,\"delete_at\":0,\"user_id\":\"u_bob\",\"channel_id\":\"c_town\",\"root_id\":\"p_root\",\"original_id\":\"\",\"message\":\"second reply (edited)\",\"type\":\"\",\"props\":{},\"file_ids\":[],\"metadata\":{}}"
+    },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 3
+  },
+  "post_deleted_root": {
+    "event": "post_deleted",
+    "data": {
+      "post": "{\"id\":\"p_root\",\"create_at\":1765900000000,\"update_at\":1765900100000,\"edit_at\":0,\"delete_at\":0,\"user_id\":\"u_alice\",\"channel_id\":\"c_town\",\"root_id\":\"\",\"original_id\":\"\",\"message\":\"x\",\"type\":\"\",\"props\":{},\"file_ids\":[],\"metadata\":{}}"
+    },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 4
+  },
+  "posted_join": {
+    "event": "posted",
+    "data": {
+      "channel_type": "O",
+      "team_id": "t_alpha",
+      "post": "{\"id\":\"p_join2\",\"create_at\":1765900600000,\"update_at\":1765900600000,\"edit_at\":0,\"delete_at\":0,\"user_id\":\"u_alice\",\"channel_id\":\"c_town\",\"root_id\":\"\",\"original_id\":\"\",\"message\":\"alice added bob to the channel.\",\"type\":\"system_add_to_channel\",\"props\":{\"addedUserId\":\"u_bob\",\"addedUsername\":\"bob\",\"userId\":\"u_alice\",\"username\":\"alice\"},\"file_ids\":[],\"metadata\":{}}"
+    },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 5
+  },
+  "reaction_added": {
+    "event": "reaction_added",
+    "data": {
+      "reaction": "{\"user_id\":\"u_alice\",\"post_id\":\"p_reply\",\"emoji_name\":\"partyparrot\",\"create_at\":1765900700000,\"channel_id\":\"c_town\"}"
+    },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 6
+  },
+  "user_removed_me": {
+    "event": "user_removed",
+    "data": { "channel_id": "c_priv", "remover_id": "u_alice" },
+    "broadcast": { "user_id": "u_me", "channel_id": "" },
+    "seq": 7
+  },
+  "channel_deleted_archive": {
+    "event": "channel_deleted",
+    "data": { "channel_id": "c_town", "delete_at": 1765900800000 },
+    "broadcast": { "team_id": "t_alpha" },
+    "seq": 8
+  },
+  "channel_deleted_permanent": {
+    "event": "channel_deleted",
+    "data": { "channel_id": "c_priv", "delete_at": 1765900800000 },
+    "broadcast": { "team_id": "t_alpha" },
+    "seq": 9
+  },
+  "channel_updated": {
+    "event": "channel_updated",
+    "data": {
+      "channel": "{\"id\":\"c_town\",\"team_id\":\"t_alpha\",\"type\":\"O\",\"display_name\":\"Town Hall\",\"name\":\"town-square\",\"header\":\"\",\"delete_at\":0,\"last_post_at\":1765900300000}"
+    },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 10
+  },
+  "leave_team_me": {
+    "event": "leave_team",
+    "data": { "user_id": "u_me", "team_id": "t_alpha" },
+    "broadcast": { "user_id": "u_me" },
+    "seq": 11
+  },
+  "typing_thread": {
+    "event": "typing",
+    "data": { "parent_id": "p_root", "user_id": "u_bob" },
+    "broadcast": { "channel_id": "c_town" },
+    "seq": 12
+  },
+  "status_away": {
+    "event": "status_change",
+    "data": { "status": "away", "user_id": "u_me" },
+    "broadcast": { "user_id": "u_me" },
+    "seq": 13
+  }
+}
